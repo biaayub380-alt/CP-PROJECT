@@ -1,0 +1,876 @@
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <cstdlib>
+#include <conio.h>
+#include <thread>                                                    // Include this line for sleep_for
+#include <chrono>
+#include <ctime>
+#include <Windows.h>
+#include <iomanip>
+using namespace std;
+void forgot();
+void login();
+void registr();
+void studentmanagement();
+void displayTextWithDelay(const string& text, int delayMilliseconds);
+void loading();
+
+//For students
+struct student
+{
+	string fname;                                        //for student first name
+	string lname;                                        //for student last name
+	string Registration;                                 //for Registration No number
+	string classes;                                      //for class info
+}studentData;//Variable of student type
+
+//For teachers
+
+struct teacher
+{
+	string fst_name;                                      //first name of teacher
+	string lst_name;                                      //last name of teacher
+	string qualification;                                 //Qualification of teacher
+	string exp;                                           //Experience of the person
+	string pay;                                           //Pay of the Teacher
+	string subj;                                          //subject they teach
+	string cel_no;                                        //Phone number 
+
+}tech[100];//Variable of teacher type
+
+void displayTextWithDelay(const string& text, int delayMilliseconds)   // (&) means by refernece
+// const means it will not change value
+
+{
+	for (char c : text)                                                 //range-based -- loop.
+		//each character in the (string text)
+// variable "c" holds the current character from (text)
+	{
+		cout << c;
+		cout.flush();                                // Flush the output buffer to ensure immediate display
+		this_thread::sleep_for(chrono::milliseconds(delayMilliseconds));
+
+		// " this_thread::sleep_for " is a <thread> header file it blocks the thread for some time or dealys it.
+		// chrono::milliseconds(delayMilliseconds):
+		// chrono is a namespace in the C++ Standard Library that deals with time.
+	}
+
+}
+
+void loading() {
+
+	char x = 178;
+	system("color 75");
+
+	cout << endl;
+	cout << endl;
+	cout << endl;
+	cout << endl;
+	cout << endl;
+	cout << "\n\n\n\n\n\n\n";
+	cout << "\t\t\t\t\t\t\t\t\tL O A D I N G " << endl;
+	cout << "\t\t\t\t\t";
+
+
+	int bar_size = 69;
+
+
+	for (int i = 0; i < bar_size; i++)
+	{
+		cout << x << setw(0);
+
+
+		int loading_time = 20;
+
+
+		Sleep(loading_time);
+	}
+
+	cout << endl;
+	cout << endl;
+	cout << endl;
+	cout << endl;
+	cout << "\n\n\n";
+}                                             //This store has unlimited stock
+
+
+bool findStudentByRegistration(const string& registration, student& result)
+{
+	ifstream read("student.txt");
+	student current;
+
+	while (getline(read, current.fname) &&
+		getline(read, current.lname) &&
+		getline(read, current.Registration) &&
+		getline(read, current.classes))
+	{
+		if (current.Registration == registration)
+		{
+			result = current;
+			return true;
+		}
+	}
+
+	return false;
+}
+
+string getTodayDate()
+{
+	time_t now = time(nullptr);
+	tm localTime{};
+	localtime_s(&localTime, &now);
+	char date[11]{};
+	strftime(date, sizeof(date), "%Y-%m-%d", &localTime);
+	return string(date);
+}
+
+void searchStudentByRegistration()
+{
+	string registration;
+	student found;
+	cout << "Enter registration number: ";
+	cin >> registration;
+
+	if (findStudentByRegistration(registration, found))
+	{
+		cout << "\nStudent found\n"
+			<< "Name: " << found.fname << " " << found.lname << '\n'
+			<< "Registration number: " << found.Registration << '\n'
+			<< "Class: " << found.classes << "\n\n";
+	}
+	else
+	{
+		cout << "\nNo student found with that registration number.\n\n";
+	}
+}
+
+void recordAttendance()
+{
+	string registration;
+	student found;
+	cout << "Enter student registration number: ";
+	cin >> registration;
+
+	if (!findStudentByRegistration(registration, found))
+	{
+		cout << "Student not found. Add the student record first.\n";
+		return;
+	}
+
+	char choice;
+	cout << "Mark " << found.fname << " " << found.lname << " as Present (P) or Absent (A): ";
+	cin >> choice;
+
+	string status;
+	if (choice == 'P' || choice == 'p')
+		status = "Present";
+	else if (choice == 'A' || choice == 'a')
+		status = "Absent";
+	else
+	{
+		cout << "Invalid choice. Enter P or A.\n";
+		return;
+	}
+
+	ofstream attendance("attendance.txt", ios::app);
+	if (!attendance)
+	{
+		cout << "Could not open attendance.txt for writing.\n";
+		return;
+	}
+
+	attendance << registration << '|' << getTodayDate() << '|' << status << '\n';
+	cout << status << " attendance recorded for " << getTodayDate() << ".\n";
+}
+
+void viewAttendanceByRegistration()
+{
+	string registration;
+	cout << "Enter student registration number: ";
+	cin >> registration;
+
+	student found;
+	if (!findStudentByRegistration(registration, found))
+	{
+		cout << "Student not found.\n";
+		return;
+	}
+
+	ifstream attendance("attendance.txt");
+	if (!attendance)
+	{
+		cout << "No attendance records have been saved yet.\n";
+		return;
+	}
+
+	cout << "\nAttendance for " << found.fname << " " << found.lname
+		<< " (" << registration << ")\n";
+	string savedRegistration, date, status;
+	bool foundRecord = false;
+	while (getline(attendance, savedRegistration, '|') &&
+		getline(attendance, date, '|') &&
+		getline(attendance, status))
+	{
+		if (savedRegistration == registration)
+		{
+			cout << date << " : " << status << '\n';
+			foundRecord = true;
+		}
+	}
+
+	if (!foundRecord)
+		cout << "No attendance records found.\n";
+}
+
+
+//---------------------------------------------------------------------------------------------------------------//
+
+int main()
+{
+	system("color 75");
+	loading();
+	system("cls");
+	cout << "\n\n\n\n\n\n\n\n\n\n\n\n";
+	displayTextWithDelay("\t\t\t\t\t\t\tMade by: \n", 10);
+	displayTextWithDelay("\t\t\t\t\t\t\t\t    Khadija Ayub\n", 30);
+	displayTextWithDelay("\t\t\t\t\t\t\t\t    Benazir fatima\n\n", 30);
+	cout << "\n\n\n\n\n\n\n\n\n\n\n\n\n\n";
+	this_thread::sleep_for(chrono::seconds(2));                                                 // Delay for 2 seconds
+
+	system("cls");
+	int choice;
+
+	cout << "\n\n\n\n\n\n\n";
+	displayTextWithDelay("------------------------------------------------------------------------------------------------------------------------------------------------------------------------", 5);
+	cout << "------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n\n";
+	displayTextWithDelay("  \t\t\t\t\t\t\t\t     Welcome to User login page                       \n\n", 10);
+	cout << "----------------------------------------------------------------------------  ";
+	displayTextWithDelay(" MENU ", 50);
+	cout << "------------------------------------------------------------------------------------\n";
+	displayTextWithDelay("------------------------------------------------------------------------ >               < -----------------------------------------------------------------------------\n\n", 5);
+	cout << endl;
+	displayTextWithDelay("(1) LOGIN\n", 10);
+	displayTextWithDelay("(2) REGISTER\n", 10);
+	displayTextWithDelay("(3) FORGOT USERNAME or PASSWORD\n", 10);
+	displayTextWithDelay("(4) EXIT\n", 10);
+	displayTextWithDelay("\nEnter Your Choice : ", 10);
+	cin >> choice;
+	cout << endl;
+	switch (choice)
+	{
+	case 1:
+		login();
+		break;
+	case 2:
+		registr();
+		break;
+	case 3:
+		forgot();
+		break;
+	case 4:
+		system("color 40");
+		system("cls");
+		cout << "\n\n\n\n\n\n\n";
+		displayTextWithDelay("Thank-You for visiting BSIT Department.", 10);
+		cout << "\n\n";
+		displayTextWithDelay("Made by Benazir Fatima. \nKhadija ayub", 10);
+		cout << "\n\n";
+		displayTextWithDelay("Come again soon!\n\n\n\n\n\n\n\n\n\n\n", 10);
+		_getch();
+		break;
+	default:
+		system("cls");
+		cout << "\n\n\n\n\n\n\n";
+		displayTextWithDelay("                      Wrong Choice Entered                       ", 10);
+		displayTextWithDelay("                      --------------------                       \n\n", 10);
+		displayTextWithDelay("******************  (Re-enter your choice Below)  ***********************************", 50);
+		cout << "\n\n\n\n";
+		cin.get();
+		cin.get();
+		main();
+	}
+}
+
+//------------------------------------------------------------------------------------------------------------------//
+
+void studentmanagement()
+{
+	system("color E0");
+	int i = 0, j = 0;                                       //for processing usage 
+	//[i] is primarily used for managing student data, and [j] is used for managing teacher data.
+
+
+	char choice;                                          //for getting choice
+	string find;                                          //for sorting
+	string srch;
+
+	while (1)                                            //outerloop (1) is for infinte loop as it is alwasys true
+	{
+	a:                                              // label for goto statement
+		system("color D0");
+		cout << "\n\n\n\n\n\n\n";
+		cout << "----------------------------------------------------------------------------------------------------------------";
+		displayTextWithDelay("\n\n\t\t\t\t\tSTUDENT MANAGEMENT SYSTEM\n\n", 50);
+		cout << "----------------------------------------------------------------------------------------------------------------";
+		displayTextWithDelay("\n\n\t\t\t\t\t\tMAIN SCREEN\n\n", 50);
+		displayTextWithDelay("Enter your choice:\n", 50);
+		displayTextWithDelay("(1) Students information\n", 50);
+		displayTextWithDelay("(2) Teacher information\n", 50);
+		displayTextWithDelay("(3) Exit program\n", 50);
+
+		cin >> choice;
+		switch (choice)
+		{
+
+		case '1':                                                    //Student info
+		{
+			system("color 50");
+			system("cls");
+
+			cout << "\n\n\n\n\n\n\n";
+
+			cout << "----------------------------------------------------------------------------------------------------------------";
+			displayTextWithDelay("\n\n\n\t\t\t\t\tSTUDENTS INFORMATION SECTION\n\n\n", 10);
+			cout << "----------------------------------------------------------------------------------------------------------------" << endl;
+			displayTextWithDelay("Enter your choice:\n", 10);
+			displayTextWithDelay("(1) Create new entry\n", 10);
+			displayTextWithDelay("(2) Search by registration number\n", 10);
+			displayTextWithDelay("(3) Record attendance\n", 10);
+			displayTextWithDelay("(4) View attendance by registration number\n", 10);
+			displayTextWithDelay("(5) Goto main menu\n", 10);
+			displayTextWithDelay("(6) Exit program\n", 10);
+			cin >> choice;
+
+			switch (choice)
+			{
+			case '1':                                                       //new entries
+			{
+				system("color A0");
+				ofstream write;
+				write.open("student.txt", ios::app);
+
+				system("cls");
+				if ((choice == 'y') || (choice == 'Y') || (choice == '1'))    //non-case sensitive input
+				{
+				enterdata:
+					cout << "\n\n\n\n\n\n\n";
+					displayTextWithDelay("Enter the First name: ", 10);
+					cin.ignore();                                           // Ignore newline character from previous input
+					getline(cin, studentData.fname);
+					displayTextWithDelay("Enter the Last name: ", 10);
+					getline(cin, studentData.lname);
+					displayTextWithDelay("Enter the Registration number: ", 10);
+					getline(cin, studentData.Registration);
+					displayTextWithDelay("Enter the class: ", 10);
+					getline(cin, studentData.classes);
+					write << studentData.fname << endl << studentData.lname << endl << studentData.Registration << endl << studentData.classes << endl;
+					displayTextWithDelay("Do you want to enter new data? ", 10);
+					displayTextWithDelay("Press (Y) for Continue and (N) to Finish:", 10);
+					cin >> choice;
+
+					if ((choice == 'n') || (choice == 'N'))
+					{
+						system("cls");
+						goto a;
+					}
+					else
+					{
+						system("cls");
+						goto enterdata;
+					}
+				}                                                      //o-if loop closes
+
+				write.close();
+
+			}
+
+			case '2':
+				system("cls");
+				searchStudentByRegistration();
+				cout << "\nPress any key to continue.";
+				_getch();
+				system("cls");
+				continue;
+
+			case '3':
+				system("cls");
+				recordAttendance();
+				cout << "\nPress any key to continue.";
+				_getch();
+				system("cls");
+				continue;
+
+			case '4':
+				system("cls");
+				viewAttendanceByRegistration();
+				cout << "\nPress any key to continue.";
+				_getch();
+				system("cls");
+				continue;
+
+			case '5':
+				system("cls");
+				goto a;
+
+			case '6':
+				return;
+
+			}                                                            //sec switch closes
+
+			break;                                                       //inner loop-1 breaking
+		}                                                                //s1 case1 closed
+		continue;                                                        //Control pass to 1st loop    
+
+		case '2':                           //Teachers biodata
+		{
+			while (1)                                                      //inner loop-2
+			{
+				system("color 40");
+				system("cls");
+				cout << "\n\n\n\n\n\n\n";
+				cout << "----------------------------------------------------------------------------------------------------------------\n\n";
+				displayTextWithDelay("\t\t\tTEACHERS INFORMATION AND BIODATA \n\n", 10);
+				cout << "----------------------------------------------------------------------------------------------------------------\n\n\n";
+				displayTextWithDelay("Enter your choice: \n", 10);
+				displayTextWithDelay("(1)  Create new entry.\n", 10);
+				displayTextWithDelay("(2)  Find and display the Record.\n", 10);
+				displayTextWithDelay("(3)  Goto main menu.\n", 10);
+				displayTextWithDelay("(4)  Press any other key to Exit the Program.\n", 10);
+				cin >> choice;
+
+				switch (choice)
+				{
+				case '1':
+				{
+					ofstream twrite("teacher.txt", ios::app);
+					system("cls");
+					if ((choice == 'y') || (choice == 'Y') || (choice == '1'))
+					{
+					b:                                                   //label for goto statement
+						cout << "\n\n\n\n\n\n\n";
+						displayTextWithDelay("Enter First name of teacher: ", 10);
+						cin >> tech[i].fst_name;                                           // /array of objects, with the [i] as index
+						displayTextWithDelay("Enter Last name of teacher: ", 10);
+						cin >> tech[i].lst_name;
+						displayTextWithDelay("Enter qualification: ", 10);
+						cin >> tech[i].qualification;
+						displayTextWithDelay("Enter teaching experience in years: ", 10);
+						cin >> tech[i].exp;
+						displayTextWithDelay("Enter Subject they teach: ", 10);
+						cin >> tech[i].subj;
+						displayTextWithDelay("Enter pay: ", 10);
+						cin >> tech[i].pay;
+						displayTextWithDelay("Enter Phone Number: ", 10);
+						cin >> tech[i].cel_no;
+
+						twrite << tech[i].fst_name << endl << tech[i].lst_name << endl
+							<< tech[i].qualification << endl << tech[i].exp << endl << tech[i].subj
+							<< endl << tech[i].pay << endl << tech[i].cel_no << endl;
+						cout << "\n\n";
+						displayTextWithDelay("Do you want to enter new data:\nPress (Y)/(N):\n", 10);
+						cin >> choice;
+
+						if ((choice == 'n') || (choice == 'N'))
+						{
+							system("cls");
+							goto a;
+						}
+						else
+						{
+							system("cls");
+							goto b;
+						}
+					}
+					system("cls");
+					twrite.close();
+
+				}
+
+				continue;                                    //Control pass to inner loop-2
+
+				case '2':
+				{
+					system("color C7");
+					ifstream tread("teacher.txt");
+					system("cls");
+					cout << "\n\n\n\n\n\n\n";
+					displayTextWithDelay("Enter name to be displayed: ", 10);
+					cin >> find;
+					system("cls");
+					cout << endl;
+					int notFound = 0;
+					for (j = 0; ((j < i) || (!tread.eof())); j++)
+					{
+
+						getline(tread, tech[j].fst_name);
+
+						if (tech[j].fst_name == find)
+						{
+							notFound = 1;
+							cout << "\n\n\n\n\n\n\n";
+							displayTextWithDelay("First name: ", 10);
+							cout << tech[j].fst_name << endl;
+
+							getline(tread, tech[j].lst_name);
+							displayTextWithDelay("Last name: ", 10);
+							cout << tech[j].lst_name << endl;
+
+							getline(tread, tech[j].qualification);
+							displayTextWithDelay("Qualification: ", 10);
+							cout << tech[j].qualification << endl;
+
+							getline(tread, tech[j].exp);
+							displayTextWithDelay("Experience: ", 10);
+							cout << tech[j].exp << endl;
+
+							getline(tread, tech[j].subj);
+							displayTextWithDelay("Subject they teach: ", 10);
+							cout << tech[j].subj << endl;
+
+							getline(tread, tech[j].pay);
+							displayTextWithDelay("pay: ", 10);
+							cout << tech[j].pay << endl;
+
+							getline(tread, tech[j].cel_no);
+							displayTextWithDelay("Phone Number: ", 10);
+							cout << tech[j].cel_no << endl;
+
+						}
+
+					}
+
+					if (notFound == 0)
+					{
+						system("color 70");
+						cout << "\n\n\n\n\n\n\n";
+						displayTextWithDelay("No Record has been Found.\n", 10);
+					}
+					tread.close();
+					cout << "\n\n";
+					cout << "\n\n\n\n\n\n\n";
+					displayTextWithDelay("Press any key two times to proceed\n", 10);
+					_getch();
+					_getch();
+					system("cls");
+				}
+
+				continue;                                               //Control pass to inner loop-2
+				case '3':
+				{
+					system("cls");
+					goto a;                                             //outer case 2
+				}
+
+				}                                                      //s1 closed
+				break;
+			}                                                          //while loop closed
+
+
+		} break;
+		case '3':
+			return;
+		} break;
+	}
+}                                                                     //int main closed
+
+
+
+//-----------------------------------------------------------------------------------------------------------------//
+
+void login()
+{
+	char ch;
+	system("color 60");
+	int count = 0;
+	string user, pass, u, p;
+	system("cls");
+	cout << "\n\n\n\n\n\n\n";
+	displayTextWithDelay("Please enter the following Details\n", 10);
+	displayTextWithDelay("---------------------------------- \n\n", 10);
+	displayTextWithDelay("Enter your Username: ", 10);
+	cin >> user;
+
+	displayTextWithDelay("Enter your Password: ", 10);
+
+	ch = _getch();                                            //----- getch();
+	while (ch != 13)
+	{                                     // character 13 for is enter.
+		if (ch != 8)                                       // character 8 for is backspace.
+		{
+			pass.push_back(ch);                            // push is a string and (push_back) is used to
+			cout << '*';                                   //enter a charatcer to the end of the string.
+		}
+		else if (!pass.empty())
+		{           // (pass.empty) is used to check whether the string is empty or not.
+			pass.pop_back();                //------> It removes the last character (or element) from pass.
+			//------>  It reduces the size of pass by one.
+			cout << "\b \b";                             //for backspace, space, backspace
+		}
+		ch = _getch();
+	}
+
+
+	ifstream input("BSIT.txt");
+	while (input >> u >> p)
+	{
+		if (u == user && p == pass)
+
+		{
+			count = 1;
+			system("cls");
+		}
+	}
+	input.close();
+	if (count == 1)
+	{
+		cout << "\n\n\n\n\n\n\n";
+		cout << "\nHello " << user << "\nYou have been Logged-In Successfully \n\n" << endl;
+		displayTextWithDelay("\nThanks for logging In.", 10);
+		system("cls");
+		cin.get();
+		cin.get();                                       // to pause the program, you have to press Enter to goto main menu.
+		studentmanagement();
+	}
+	else
+	{
+		system("cls");
+		cout << "\n\n\n\n\n\n\n";
+		displayTextWithDelay("\nLOGIN ERROR\nPlease check your username and password\n", 10);
+		cin.get();
+		cin.get();
+		system("cls");
+		main();
+	}
+}
+
+
+//-----------------------------------------------------------------------------------------------------------------//
+
+
+
+void registr()
+{
+	char ch;
+	system("color 70");
+	string reguser, regpass, ru, rp;
+	system("cls");
+	cout << "\n\n\n\n\n\n\n";
+	displayTextWithDelay("Enter the username :", 10);
+	cin >> reguser;
+	displayTextWithDelay("\nEnter the password :", 10);
+
+
+	ch = _getch();                                            //----- getch();
+	while (ch != 13)
+	{                                                      // character 13 for is enter.
+		if (ch != 8)                                       // character 8 for is backspace.
+		{
+			regpass.push_back(ch);                            // push is a string and (push_back) is used to
+			cout << '*';                                   //enter a charatcer to the end of the string.
+		}
+		else if (!regpass.empty())
+		{                                      // (regpass.empty) is used to check whether the string is empty or not.
+			regpass.pop_back();                //------> It removes the last character (or element) from pass.
+			//------>  It reduces the size of pass by one.
+			cout << "\b \b";                             //for backspace, space, backspace
+		}
+		ch = _getch();
+	}
+
+	ofstream reg("BSIT.txt", ios::app);
+	reg << reguser << ' ' << regpass << endl;
+	system("cls");
+	cout << "\n\n\n\n\n\n\n";
+	displayTextWithDelay("\nYou have been Registered Sucessfully\n", 10);
+	cin.get();
+	cin.get();
+	system("cls");
+	int mainChoice;
+	while (true)
+	{
+		cout << "\n\n\n\n\n\n\n";
+		cout << "------------------------------------------------------------------------------------------------------------------------------------------------------------------------";
+		cout << "------------------------------------------------------------------------------------------------------------------------------------------------------------------------\n\n";
+		cout << "\t\t\t\t\t\t\t\t     Welcome to User login page                       \n\n";
+		cout << "----------------------------------------------------------------------------  ";
+		cout << " MENU ";
+		cout << "------------------------------------------------------------------------------------\n";
+		cout << "------------------------------------------------------------------------ >               < -----------------------------------------------------------------------------\n\n";
+		cout << endl;
+		displayTextWithDelay("(1) LOGIN\n", 10);
+		displayTextWithDelay("(2) REGISTER\n", 10);
+		displayTextWithDelay("(3) FORGOT USERNAME or PASSWORD\n", 10);
+		displayTextWithDelay("(4) EXIT\n", 10);
+		displayTextWithDelay("\nEnter Your Choice : ", 10);
+		cin >> mainChoice;
+		cout << endl;
+
+		switch (mainChoice)
+		{
+		case 1:
+			login();
+			break;
+		case 2:
+			registr();
+			break;
+		case 3:
+			forgot();
+			break;
+		case 4:
+			system("color 40");
+			system("cls");
+			cout << "\n\n\n\n\n\n\n";
+			displayTextWithDelay("Thank-You for visiting BSIT Department.", 10);
+			cout << "\n\n";
+			displayTextWithDelay("Made by Muhammad Ahmed. \nUmama Khalid\nFatima Asad", 10);
+			cout << "\n\n";
+			displayTextWithDelay("Come again soon!\n\n\n\n\n\n\n\n\n\n\n", 10);
+			_getch();
+			break;
+		default:
+			system("cls");
+			cout << "\n\n\n\n\n\n\n";
+			displayTextWithDelay("Wrong Choice Entered", 10);
+			displayTextWithDelay("Re-enter your choice Below", 50);
+			cout << "\n\n\n\n";
+			cin.get();
+			cin.get();
+		}
+	}
+}
+
+
+
+
+//-----------------------------------------------------------------------------------------------------------------//
+
+
+
+void forgot()
+{
+	system("color 74");
+	int ch;
+	system("cls");
+	cout << "\n\n\n\n";
+	cout << "\n\n\n\n\n\n\n";
+	cout << "------------------------------------------------------------------------------------------------------------------------\n" << endl;
+	displayTextWithDelay("Welcome to Bahria BS(IT) Department\n", 10);
+	cout << "------------------------------------------------------------------------------------------------------------------------\n\n" << endl;
+	displayTextWithDelay("Forgotten your Password? We're here for help.\n", 10);
+	displayTextWithDelay("(1) Search By username.\n", 10);
+	displayTextWithDelay("(2) Search By password.\n", 10);
+	displayTextWithDelay("(3) Return to Main menu.\n\n", 10);
+	displayTextWithDelay("Enter your choice :\n", 10);
+	cin >> ch;
+	switch (ch)
+	{
+	case 1:
+	{
+		system("color B0");
+		system("cls");
+		int count = 0;
+		string searchuser, su, sp;
+		cout << "\n\n\n\n\n\n\n";
+		displayTextWithDelay("\nEnter the last username you remembered: ", 10);
+		cin >> searchuser;
+
+		ifstream searchusername("BSIT.txt");
+		while (searchusername >> su >> sp)        // It enters a loop that reads pairs of strings (su and sp)
+		{
+			if (su == searchuser)       //if su (the username read from the file) is equal to searchuser (the username entered by the user)
+			{
+				count = 1;
+			}
+		}
+		searchusername.close();
+		if (count == 1)
+		{
+			system("cls");
+			cout << "\n\n\n\n\n\n\n";
+			displayTextWithDelay("\n\nCongratulations, Your account has been found\n", 10);
+			cout << "\nYour password is: " << sp;
+			cin.get();
+			cin.get();
+			system("cls");
+			main();
+		}
+		else
+		{
+			system("color 40");
+			system("cls");
+			cout << "\n\n\n\n\n\n\n";
+			displayTextWithDelay("\nSorry, Your username cannot be Found.\n", 10);
+			displayTextWithDelay("\nKindly contact your BS(IT) administrator for more details. \n", 10);
+			cin.get();
+			cin.get();
+			main();
+		}
+		break;
+	}
+	case 2:
+	{
+		system("color 90");
+		system("cls");
+		int count = 0;
+		string searchpass, sus2, spa2;
+		cout << "\n\n\n\n\n\n\n";
+		displayTextWithDelay("\nEnter the last password you remembered: ", 10);
+		cin >> searchpass;
+
+		ifstream searchpassword("BSIT.txt");
+		while (searchpassword >> sus2 >> spa2)  // read pair of string same as above
+		{
+			if (spa2 == searchpass)
+			{
+				count = 1;
+			}
+		}
+		searchpassword.close();
+		if (count == 1)
+		{
+			system("cls");
+			cout << "\n\n\n\n\n\n\n";
+			displayTextWithDelay("\nYour Acoount has been found. \n", 10);
+			displayTextWithDelay("\nYour Username is : ", 10);
+			cout << sus2;
+			cin.get();
+			cin.get();
+			system("cls");
+			main();
+		}
+		else
+		{
+			system("color 40");
+			system("cls");
+
+			cout << "\n\n\n\n\n\n\n";
+			displayTextWithDelay("Sorry, Your password cannot be found in our database. \n", 10);
+			displayTextWithDelay("\nkindly contact your BS(IT) administrator for more information.\n", 10);
+			cin.get();
+			cin.get();
+			main();
+		}
+
+		break;
+	}
+
+	case 3:
+	{
+		system("cls");
+		cin.get();                  // to pause a little bit
+		main();
+	}
+	default:
+		cout << "\n\n\n\n\n\n\n";
+		displayTextWithDelay("Sorry, Kindly enter the right choice", 10);
+		displayTextWithDelay("Kindly try again\n\n", 10);
+		cin.get();
+		cin.get();
+		forgot();
+	}
+
+}
+
+
+//---------------
